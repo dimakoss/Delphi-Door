@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Άνοιγμα Πόρτας</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #555;
+    --success: #47ffb2;
+    --error: #ff4747;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    max-width: 420px;
+    width: 100%;
+  }
+
+  .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* The main button */
+  .btn-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 2.5rem;
+  }
+
+  .btn-glow {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,255,71,0.15) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-wrap:hover .btn-glow { opacity: 1; }
+
+  button {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    outline: none;
+    box-shadow: 0 0 30px rgba(232,255,71,0.1), inset 0 0 30px rgba(232,255,71,0.03);
+  }
+
+  button:hover:not(:disabled) {
+    background: rgba(232,255,71,0.08);
+    box-shadow: 0 0 60px rgba(232,255,71,0.25), inset 0 0 30px rgba(232,255,71,0.05);
+    transform: scale(1.03);
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .btn-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 0.4rem;
+    transition: transform 0.3s;
+  }
+
+  button:hover:not(:disabled) .btn-icon {
+    transform: translateY(-3px);
+  }
+
+  /* Pulse ring animation when active */
+  button.pulsing {
+    animation: btnPulse 0.5s ease-out;
+  }
+
+  @keyframes btnPulse {
+    0% { box-shadow: 0 0 0 0 rgba(232,255,71,0.5); }
+    100% { box-shadow: 0 0 0 50px rgba(232,255,71,0); }
+  }
+
+  /* Status */
+  .status {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    min-height: 1.5rem;
+    transition: all 0.3s;
+    padding: 0.6rem 1.4rem;
+    border-radius: 100px;
+    display: inline-block;
+    opacity: 0;
+  }
+
+  .status.show { opacity: 1; }
+  .status.ok { background: rgba(71,255,178,0.1); color: var(--success); border: 1px solid rgba(71,255,178,0.3); }
+  .status.err { background: rgba(255,71,71,0.1); color: var(--error); border: 1px solid rgba(255,71,71,0.3); }
+  .status.loading { background: rgba(232,255,71,0.08); color: var(--accent); border: 1px solid rgba(232,255,71,0.2); }
+
+  /* Corner deco */
+  .corner {
+    position: fixed;
+    width: 80px; height: 80px;
+    border-color: rgba(232,255,71,0.12);
+    border-style: solid;
+  }
+  .corner.tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
+  .corner.br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+</style>
+</head>
+<body>
+
+<div class="corner tl"></div>
+<div class="corner br"></div>
+
+<div class="container">
+  <div class="label">Έλεγχος Πρόσβασης</div>
+  <h1>Άνοιξε<br><span>Πόρτα</span></h1>
+  <p class="subtitle">// tap to unlock</p>
+
+  <div class="btn-wrap">
+    <div class="btn-glow"></div>
+    <button id="openBtn" onclick="openDoor()">
+      <span class="btn-icon">🔓</span>
+      ΑΝΟΙΞΕ
+    </button>
+  </div>
+
+  <br>
+  <span id="status" class="status"></span>
+</div>
+
+<script>
+  const TOKEN = '_ODr75N5-Bu2OsxA_yyBA9rSvnE4CTLb';
+  const PIN = 'V1'; // Άλλαξε αν χρειαστεί (π.χ. V5)
+  const PULSE_DELAY = 1000; // ms μεταξύ 1 και 0
+
+  const btn = document.getElementById('openBtn');
+  const statusEl = document.getElementById('status');
+
+  function showStatus(msg, type) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status show ' + type;
+  }
+
+  async function blynkSet(value) {
+    const url = `https://blynk.cloud/external/api/update?token=${TOKEN}&${PIN}=${value}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  }
+
+  async function openDoor() {
+    btn.disabled = true;
+    btn.classList.add('pulsing');
+    setTimeout(() => btn.classList.remove('pulsing'), 600);
+
+    showStatus('⏳ Αποστολή σήματος...', 'loading');
+
+    try {
+      await blynkSet(1);
+      showStatus('✓ Σήμα στάλθηκε — ανοίγει!', 'ok');
+
+      setTimeout(async () => {
+        try { await blynkSet(0); } catch(e) {}
+        btn.disabled = false;
+        setTimeout(() => statusEl.classList.remove('show'), 3000);
+      }, PULSE_DELAY);
+
+    } catch(err) {
+      showStatus('✗ Σφάλμα σύνδεσης', 'err');
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
