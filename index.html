@@ -228,7 +228,11 @@
     if (!res.ok) throw new Error('HTTP ' + res.status);
   }
 
+  const MAX_DELAY_MS = 6000; // Μέγιστος χρόνος αναμονής σε ms
+
   async function openDoor() {
+    const pressedAt = Date.now(); // Καταγράφουμε πότε πατήθηκε
+
     btn.disabled = true;
     btn.classList.add('pulsing');
     setTimeout(() => btn.classList.remove('pulsing'), 600);
@@ -237,6 +241,16 @@
 
     try {
       await blynkSet(1);
+
+      // Ελέγχουμε αν έχει περάσει πολύς χρόνος από το πάτημα
+      const elapsed = Date.now() - pressedAt;
+      if (elapsed > MAX_DELAY_MS) {
+        await blynkSet(0); // Ακύρωση αμέσως
+        showStatus('✗ Εντολή ακυρώθηκε — καθυστέρηση ' + (elapsed/1000).toFixed(1) + 's', 'err');
+        btn.disabled = false;
+        return;
+      }
+
       showStatus('✓ Σήμα στάλθηκε — ανοίγει!', 'ok');
 
       setTimeout(async () => {
